@@ -395,6 +395,7 @@ const noMessages = [
 let attempts = 0;
 
 function moveButton(){
+    if(window.GirlfriendEra?.official)return;
 
     attempts++;
 
@@ -412,7 +413,10 @@ function moveButton(){
 
 noButton.addEventListener("mouseover", moveButton);
 
-noButton.addEventListener("click", moveButton);
+noButton.addEventListener("click", () => {
+    if(window.GirlfriendEra?.official){hideAll();celebration.classList.remove("hidden");updateProgress();return;}
+    moveButton();
+});
 
 
 
@@ -537,6 +541,7 @@ startStory.addEventListener("click",()=>{
 });
 
 yesButton.addEventListener("click", () => {
+    if(window.GirlfriendEra?.official){window.GirlfriendEra.open("boyfriend");return;}
 
     sendYesEmail();
 
@@ -2798,6 +2803,14 @@ function track(n){let p=n%7;$("streakTrack").innerHTML=Array.from({length:7},(_,
 
 function recentNames(){return new Set(history().slice(-RECENT_LIMIT).map(x=>x?.reward?.[2]).filter(Boolean))}
 function pick(pool,seed){
+ if(window.GirlfriendEra?.official && pool===NORMAL)pool=[...pool,
+  ["NORMAL","💗","Girlfriend Era · Hug Token","One real Hug Token goes into your Token Jar.",{token:"Hug Token"}],
+  ["NORMAL","🎟️","Girlfriend Era · Your Choice","One Activity Date Token goes into your Token Jar.",{token:"Activity Date Token"}],
+  ["NORMAL","🎤","Girlfriend Era · Voice Note","One Voice Note Request goes into your Token Jar.",{token:"Voice Note Request"}],
+  ["NORMAL","💌","Girlfriend Era · Compliment","One Compliment Token goes into your Token Jar.",{token:"Compliment Token"}],
+  ["NORMAL","📝","Girlfriend Era · Little Letter","One Mini Letter voucher goes into your Token Jar.",{token:"Mini Letter"}],
+  ["NORMAL","🎁","Girlfriend Era · Mystery Gift","One Mystery Gift Token goes into your Token Jar.",{token:"Mystery Gift Token"}],
+  ["NORMAL","💰","Girlfriend Era · 15 MB","15 Micky Bucs added to your existing wallet.",{mb:15}]];
  const recent=recentNames();
  let filtered=pool.filter(r=>!recent.has(r[2]));
  if(!filtered.length)filtered=pool;
