@@ -5,12 +5,12 @@ const WORKER=window.LIZZY_TELEGRAM_WORKER_URL||"https://mickyhq-test.mulaudzimik
 const wallet=()=>Math.max(0,Math.floor(Number(localStorage.getItem(WALLET_KEY))||0));
 const setWallet=n=>{n=Math.max(0,Math.floor(Number(n)||0));localStorage.setItem(WALLET_KEY,String(n));window.dispatchEvent(new CustomEvent("mickyBucsBalanceChanged",{detail:{balance:n,source:"telegram_claim"}}));window.dispatchEvent(new Event("lizzyStoreRefresh"));return n};
 const GE_DEVICE_KEY="lizzyGirlfriendEraBankDeviceV1";
-const geKey=()=>localStorage.getItem("lizzy_girlfriend_era_private_test_v1")||"";
+const geToken=()=>localStorage.getItem("lizzy_ge_device_r3")||"";
 const geDevice=()=>{let id=localStorage.getItem(GE_DEVICE_KEY);if(!id){id=crypto.randomUUID?.()||"ge_"+Date.now()+"_"+Math.random().toString(36).slice(2);localStorage.setItem(GE_DEVICE_KEY,id)}return id};
 const applied=()=>{try{let x=JSON.parse(localStorage.getItem(APPLIED_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return[]}};
 const saveApplied=x=>localStorage.setItem(APPLIED_KEY,JSON.stringify([...new Set(x)].slice(-500)));
 async function post(body){const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(body)});const d=await r.json();return d}
-async function pending(){const r=await fetch(WORKER+"?pendingMickyDeposits=1",{cache:"no-store"});const d=await r.json();const old=d?.success&&Array.isArray(d.deposits)?d.deposits:[];if(!geKey())return old;try{const u=new URL(WORKER);u.pathname=u.pathname.replace(/\/$/,"")+"/girlfriend-era";const res=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"bank_pending",lizzyKey:geKey(),device:geDevice()})});const ge=await res.json();return [...old,...(ge.success&&Array.isArray(ge.deposits)?ge.deposits:[])]}catch{return old}}
+async function pending(){const r=await fetch(WORKER+"?pendingMickyDeposits=1",{cache:"no-store"});const d=await r.json();const old=d?.success&&Array.isArray(d.deposits)?d.deposits:[];if(!geToken())return old;try{const u=new URL(WORKER);u.pathname=u.pathname.replace(/\/$/,"")+"/girlfriend-era";const res=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"bank_pending",deviceToken:geToken(),device:geDevice()})});const ge=await res.json();return [...old,...(ge.success&&Array.isArray(ge.deposits)?ge.deposits:[])]}catch{return old}}
 function ensureUI(){if(document.getElementById("telegramDepositTray"))return;const e=document.createElement("div");e.id="telegramDepositTray";e.style.cssText="position:fixed;right:18px;bottom:78px;z-index:99999;max-width:340px;font-family:inherit";document.body.appendChild(e)}
 async function render(){
  ensureUI();const tray=document.getElementById("telegramDepositTray");
@@ -23,15 +23,15 @@ async function claimEra(id,button){
  const perform=async()=>{const receiptKey="lizzyEraBankReceipt:"+id,device=geDevice();let receipt;
  try{receipt=JSON.parse(localStorage.getItem(receiptKey)||"null")}catch{}
  if(applied().includes(id)){
-   await post({type:"micky_bank_claim_confirm",id,device,geKey:geKey(),walletAfter:receipt?.after??wallet()});await render();return;
+   await post({type:"micky_bank_claim_confirm",id,device,geDeviceToken:geToken(),walletAfter:receipt?.after??wallet()});await render();return;
  }
- const res=await post({type:"micky_bank_claim_one",id,device,geKey:geKey(),walletBefore:wallet()});
+ const res=await post({type:"micky_bank_claim_one",id,device,geDeviceToken:geToken(),walletBefore:wallet()});
  if(!res?.success)throw Error(res?.error||"Already claimed on another device.");
  if(!receipt){receipt={before:wallet(),after:wallet()+Number(res.amount||0)};localStorage.setItem(receiptKey,JSON.stringify(receipt))}
  if(wallet()===receipt.before)setWallet(receipt.after);
  else if(wallet()!==receipt.after)throw Error("Wallet changed during recovery. Please check with Micky HQ.");
  saveApplied([...applied(),id]);
- await post({type:"micky_bank_claim_confirm",id,device,geKey:geKey(),walletAfter:receipt.after});
+ await post({type:"micky_bank_claim_confirm",id,device,geDeviceToken:geToken(),walletAfter:receipt.after});
  button.textContent="Claimed +"+res.amount+" MB ✓";await render();
  };
  if(navigator.locks?.request)return navigator.locks.request("lizzy-ge-bank",perform);

@@ -68,36 +68,8 @@ let progress = 0;
 // EMAILJS
 // =============================================
 
-function sendYesEmail() {
+// Relationship response is handled by the staged Girlfriend Era Worker.
 
-    fetch("https://formspree.io/f/mrpzkqez", {
-
-        method: "POST",
-
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        },
-
-        body: JSON.stringify({
-
-            message: "🎉 Lizzy clicked YES! ❤️"
-
-        })
-
-    })
-    .then(() => {
-
-        console.log("✅ Formspree notification sent!");
-
-    })
-    .catch((error) => {
-
-        console.error("❌ Formspree Error:", error);
-
-    });
-
-}
 // =============================================
 // Loading Screen
 // =============================================
@@ -414,7 +386,7 @@ function moveButton(){
 noButton.addEventListener("mouseover", moveButton);
 
 noButton.addEventListener("click", () => {
-    if(window.GirlfriendEra?.official){hideAll();celebration.classList.remove("hidden");updateProgress();return;}
+    if(window.GirlfriendEra?.official){celebration.querySelector("h1").textContent="💗 Our next chapter";celebration.querySelector("h2").textContent="Keep exploring whenever you like.";hideAll();celebration.classList.remove("hidden");updateProgress();return;}
     moveButton();
 });
 
@@ -541,9 +513,9 @@ startStory.addEventListener("click",()=>{
 });
 
 yesButton.addEventListener("click", () => {
-    if(window.GirlfriendEra?.official){window.GirlfriendEra.open("boyfriend");return;}
-
-    sendYesEmail();
+    window.GirlfriendEra?.acceptProposal?.();
+    celebration.querySelector("h1").textContent="🎉 You Said Yes! 🎉";
+    celebration.querySelector("h2").textContent="You just made someone incredibly happy.";
 
     hideAll();
 
@@ -561,7 +533,7 @@ yesButton.addEventListener("click", () => {
 
     }
 
-    unlockAchievement("Date Accepted ❤️");
+    unlockAchievement("Date Accepted ❤️"); // Preserve existing achievement identity.
 
 });
 secretButton.addEventListener("click",()=>{
@@ -1804,7 +1776,7 @@ document.addEventListener("keydown", (event) => {
  const now=new Date(),today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");if($("desktopDateChoice"))$("desktopDateChoice").min=today;
  // Clear developer/test date exactly once for this final rebuild.
  const CLEAN="final-chain-calendar-clean-v1";
- if(localStorage.getItem("lizzyCalendarCleanVersion")!==CLEAN){localStorage.removeItem("lizzySelectedDate");localStorage.removeItem("lizzySelectedTime");localStorage.setItem("lizzyCalendarCleanVersion",CLEAN)}
+ if(localStorage.getItem("lizzyCalendarCleanVersion")!==CLEAN){localStorage.setItem("lizzyCalendarCleanVersion",CLEAN)}
  $("calendarIcon")?.addEventListener("click",()=>{let d=localStorage.getItem("lizzySelectedDate"),t=localStorage.getItem("lizzySelectedTime");if($("desktopDateChoice"))$("desktopDateChoice").value=d||"";if($("desktopTimeChoice"))$("desktopTimeChoice").value=t||"";if($("desktopSchedulerRandomMessage"))$("desktopSchedulerRandomMessage").textContent=randomMsg();preview();saved();$("calendarWindow")?.classList.remove("hidden")});
  ["calendarRedClose","closeCalendar"].forEach(id=>$(id)?.addEventListener("click",()=>$("calendarWindow")?.classList.add("hidden")));
  ["desktopDateChoice","desktopTimeChoice"].forEach(id=>$(id)?.addEventListener("change",preview));
@@ -2080,12 +2052,12 @@ document.addEventListener("keydown", (event) => {
         "Hey girl, you must be tired, because you’ve been running through my mind all day.",
         "I think I’ve seen your picture somewhere before… Oh yeah, in the dictionary next to kablam!",
         "Do you believe in love at first sight, or should I walk past again?",
-        "Will you go on the worst date ever with me? You have to say yes.",
+        "Will you be my boyfriend? I promise the Presidential paperwork is mostly optional.",
         "Are you the Halloween Heist? Because I’ve been planning all year to win you over.",
         "Lizzy, are you always this adorable, or are you just showing off today?",
         "I was going to play it cool, but then you smiled and ruined my entire strategy.",
         "You’re honestly very distracting. I’m trying to think, and your face keeps appearing.",
-        "Lizzy, are you a calendar? Because I’m trying very hard to secure a date 😌",
+        "Lizzy, are you a calendar? Because I’m trying very hard to remember our anniversary 😌",
         "You’re lucky you’re cute, Little Miss Attitude—because the amount of attitude coming from those four eyes is unbelievable 😂❤️"];
     let last=-1;
     document.getElementById("makeMeLaughButton")?.addEventListener("click",()=>{
