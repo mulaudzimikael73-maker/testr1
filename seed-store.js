@@ -171,7 +171,7 @@ function buySeed(id){
  }
  setBalance(balance()-s.price);
  if($("seedStoreStatus"))$("seedStoreStatus").textContent=`🌱 Purchased ${s.name}! Check Lizzy's Garden.`;
- notify("🛍️ SEED STORE PURCHASE",`${s.emoji} ${s.name}`,`Quantity: 1\nPaid: ${s.price} MB\nRemaining balance: ${balance()} MB\nGarden inventory updated successfully.`,{item:`${s.emoji} ${s.name}`,cost:s.price,price:s.price,balance:balance()});
+ if(!window.LizzyR4Receipts?.record({title:s.name,price:s.price,balance:balance(),kind:"seed",status:"delivered"}))notify("🛍️ SEED STORE PURCHASE",`${s.emoji} ${s.name}`,`Quantity: 1\nPaid: ${s.price} MB\nRemaining balance: ${balance()} MB\nGarden inventory updated successfully.`,{item:`${s.emoji} ${s.name}`,cost:s.price,price:s.price,balance:balance()});
  window.dispatchEvent(new CustomEvent("lizzySeedStorePurchase",{detail:{seed:s.id,name:s.name,price:s.price}}));
  window.dispatchEvent(new Event("lizzyGardenUpdated"));
  render();
@@ -193,7 +193,7 @@ function buyBugSpray(){
  }
  setBalance(balance()-BUG_SPRAY_PRICE);
  if($("seedStoreStatus"))$("seedStoreStatus").textContent="🧴 Purchased Bug Spray! Check Lizzy's Garden.";
- notify("🛍️ STORE EXTRA PURCHASE","🧴 Bug Spray",`Quantity: 1\\nPaid: ${BUG_SPRAY_PRICE} MB\\nRemaining balance: ${balance()} MB\\nGarden inventory updated successfully.`,{item:"🧴 Bug Spray",cost:BUG_SPRAY_PRICE,price:BUG_SPRAY_PRICE,balance:balance()});
+ if(!window.LizzyR4Receipts?.record({title:"Bug Spray",price:BUG_SPRAY_PRICE,balance:balance(),kind:"extra",status:"delivered"}))notify("🛍️ STORE EXTRA PURCHASE","🧴 Bug Spray",`Quantity: 1\\nPaid: ${BUG_SPRAY_PRICE} MB\\nRemaining balance: ${balance()} MB\\nGarden inventory updated successfully.`,{item:"🧴 Bug Spray",cost:BUG_SPRAY_PRICE,price:BUG_SPRAY_PRICE,balance:balance()});
  window.dispatchEvent(new Event("lizzyGardenUpdated"));
  render();
 }
@@ -281,7 +281,7 @@ function buyExtra(item){
  x.owned[item.id]=Number(x.owned[item.id]||0)+1;
  if(item.kind==="coupon")x.coupons.push({id:item.id,unused:true,bought:new Date().toISOString()});
  write(V2.extras,x);
- notify("🛍️ STORE EXTRA PURCHASE",item.name,`Paid: ${item.price} MB\nBalance: ${wallet()} MB`);
+ if(!window.LizzyR4Receipts?.record({title:item.name,price:item.price,balance:wallet(),kind:"extra",status:"delivered"}))notify("🛍️ STORE EXTRA PURCHASE",item.name,`Paid: ${item.price} MB\nBalance: ${wallet()} MB`);
  renderExtras();renderBank();
 }
 function renderExtras(){
@@ -331,9 +331,14 @@ function renderAchievements(){
 
 /* Tabs + refresh */
 document.querySelectorAll("[data-store-tab]").forEach(b=>b.addEventListener("click",()=>{
- ["storeExtrasPanel","mickyBankPanel","storeAchievementsPanel","secretShelfPanel"].forEach(id=>$(id)?.classList.add("hidden"));
- const map={extras:"storeExtrasPanel",bank:"mickyBankPanel",achievements:"storeAchievementsPanel",secret:"secretShelfPanel"};
- $(map[b.dataset.storeTab])?.classList.remove("hidden");
+ const tab=b.dataset.storeTab;
+ const map={seeds:"r5SeedsPanel",jobs:"r5JobsPanel",owned:"r5OwnedPanel",extras:"storeExtrasPanel",bank:"mickyBankPanel",achievements:"storeAchievementsPanel",secret:"secretShelfPanel"};
+ Object.values(map).forEach(id=>$(id)?.classList.toggle("hidden",id!==map[tab]));
+ $("r5BankNav")?.classList.toggle("hidden",!["bank","achievements"].includes(tab));
+ document.querySelectorAll("[data-store-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.storeTab===tab||(tab==="achievements"&&x.dataset.storeTab==="bank"&&x.closest(".storeExpansionTabs")))));
+ if($("r5StoreScroll"))$("r5StoreScroll").scrollTop=0;
+ if($("seedStoreStatus"))$("seedStoreStatus").textContent="";
+ window.dispatchEvent(new CustomEvent("r5StoreTab",{detail:{tab}}));
  if(b.dataset.storeTab==="secret")setTimeout(()=>window.LizzyP2?.mountShelf?.(),40);
 }));
 document.querySelectorAll("[data-bank]").forEach(b=>b.onclick=()=>bankMove(b.dataset.bank));
@@ -836,7 +841,7 @@ async function notifyPurchasedLetterOpened(letter){
  }catch(e){console.warn("Letter-open notification failed",e)}
 }
 function upgradePurchasedLetterTitles(){const l=read(LETTERS,[]);if(!Array.isArray(l))return;let changed=false;for(const x of l){if(!x||!x.id)continue;const correct=titleForLetter(x);if(correct&&x.title!==correct&&(LEGACY_LETTER_TITLES[x.id]||NEW_SECRET_ITEMS.some(i=>i.id===x.id))){x.title=correct;changed=true}}if(changed)write(LETTERS,l)}
-function renderLetters(){upgradePurchasedLetterTitles();const w=$("openWhenWindow")||$("openWhenFolderWindow");if(!w)return;const host=w.querySelector(".windowScroll")||w;let b=$("purchasedLettersBox");if(!b){b=document.createElement("section");b.id="purchasedLettersBox";host.appendChild(b)}const l=read(LETTERS,[]);b.innerHTML=Array.isArray(l)&&l.length?`<h3>🛍️ Purchased Letters</h3>${l.map((x,i)=>`<article class="purchasedLetter"><div class="purchasedLetterHead"><strong>💌 ${escHtml(x.title)}</strong><button type="button" data-purchased-letter-open="${i}">OPEN LETTER</button></div><div class="purchasedLetterBody hidden" data-purchased-letter-body="${i}"><pre>${escHtml(x.content)}</pre></div></article>`).join("")}`:"";b.querySelectorAll("[data-purchased-letter-open]").forEach(btn=>btn.addEventListener("click",()=>{const i=Number(btn.dataset.purchasedLetterOpen),letter=l[i],body=b.querySelector(`[data-purchased-letter-body="${i}"]`);if(!letter||!body)return;const opening=body.classList.contains("hidden");body.classList.toggle("hidden");btn.textContent=opening?"CLOSE LETTER":"OPEN LETTER";if(opening)notifyPurchasedLetterOpened(letter)}));window.LizzyP2?.mountLetters?.()}
+function renderLetters(){upgradePurchasedLetterTitles();const w=$("openWhenWindow")||$("openWhenFolderWindow");if(!w)return;const host=w.querySelector(".windowScroll")||w;let b=$("purchasedLettersBox");if(!b){b=document.createElement("section");b.id="purchasedLettersBox";host.appendChild(b)}const l=read(LETTERS,[]),opened=b.querySelector(".purchasedLetterBody:not(.hidden)")?.closest(".purchasedLetter")?.dataset.r5LetterId;b.innerHTML=Array.isArray(l)&&l.length?`<h3>🛍️ Purchased Letters</h3>${l.map((x,i)=>`<article class="purchasedLetter" data-r5-letter-id="${escHtml(x.id||x.title)}"><div class="purchasedLetterHead"><strong>💌 ${escHtml(x.title)}</strong><button type="button" data-purchased-letter-open="${i}">${String(x.id||x.title)===opened?"CLOSE LETTER":"OPEN LETTER"}</button></div><div class="purchasedLetterBody ${String(x.id||x.title)===opened?"":"hidden"}" data-purchased-letter-body="${i}"><pre>${escHtml(x.content)}</pre></div></article>`).join("")}`:"";b.querySelectorAll("[data-purchased-letter-open]").forEach(btn=>btn.addEventListener("click",()=>{const i=Number(btn.dataset.purchasedLetterOpen),letter=l[i],body=b.querySelector(`[data-purchased-letter-body="${i}"]`);if(!letter||!body)return;const opening=body.classList.contains("hidden");body.classList.toggle("hidden");btn.textContent=opening?"CLOSE LETTER":"OPEN LETTER";if(opening)notifyPurchasedLetterOpened(letter)}));window.LizzyP2?.mountLetters?.()}
 function renderMikaelTokens(){const w=$("tokenJarWindow");if(!w)return;const host=w.querySelector(".windowScroll")||w;let b=$("mikaelTokensBox");if(!b){b=document.createElement("section");b.id="mikaelTokensBox";host.appendChild(b)}const t=read(MTOKENS,{inventory:{}}),n=Number(t.inventory?.["UNO Reverse"]||0);b.innerHTML=n?`<h3>🕴️ Mikael's Tokens</h3><div class="tokenCard"><div class="tokenCardEmoji">🔄</div><div><strong>UNO Reverse</strong><p>Mikael has the power: one playful, reasonable request for Lizzy.</p></div><div class="tokenCount">×${n}</div></div>`:""}
 migrate();repairPurchasedDestinations();$("seedStoreIcon")?.addEventListener("click",()=>setTimeout(()=>{renderShelf();poll()},60));document.querySelector('[data-store-tab="secret"]')?.addEventListener("click",()=>setTimeout(poll,30));$("openWhenIcon")?.addEventListener("click",()=>setTimeout(renderLetters,60));window.addEventListener("lizzyPurchasedLettersUpdated",renderLetters);window.addEventListener("lizzySecretPurchaseGranted",e=>{if(e.detail?.kind==="letter")renderLetters()});$("tokenJarIcon")?.addEventListener("click",()=>setTimeout(renderMikaelTokens,60));window.addEventListener("focus",()=>{if(!$("secretShelfPanel")?.classList.contains("hidden"))poll()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});window.addEventListener("focus",()=>poll());renderShelf();pollVault();renderLetters();renderMikaelTokens();setTimeout(poll,500);
 })();

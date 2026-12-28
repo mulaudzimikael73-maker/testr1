@@ -20,7 +20,7 @@ function home(){
  setAddress("lizzy://home");
  $("browserPage").innerHTML=`<div class="browserHome">
  <div class="searchLogo">Lizzy<span>Search</span></div>
- <div class="fakeSearch">Search LizzyOS or enter address 🔍</div>
+ <label class="r5-browser-search">Find a website <input type="search" id="r5WebSearch" placeholder="Search your existing websites" autocomplete="off"></label>
  <h3>Favourite Sites</h3>
  <div class="browserBookmarks">
   <button data-site="bank"><span>🏦</span><b>Bank of Micky</b><small>Online Banking</small></button>
@@ -998,7 +998,7 @@ function news(){
   </footer>
  </div>`;
  window.LizzyGobshitePart1?.mount?.();
- window.LizzyArticlePolls?.mount?.();
+ window.LizzyArticlePolls?.mount?.();window.LizzyR5?.news();
 }
 
 function newsBackHome(){ home(); }

@@ -1,0 +1,64 @@
+/* R5: compact, sectional layouts. Do not alter desktop icon styles. */
+.r5-off{display:none!important}
+.r5-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:5px;border:1px solid rgba(127,80,109,.22);border-radius:13px;background:rgba(119,61,103,.08)}
+.r5-tabs button,.r5-back,.r5-pager button,.r5-links button{font:inherit;font-weight:650;min-height:40px;padding:9px 14px;border-radius:8px;background:rgba(255,255,255,.72);color:#482735;border:1px solid rgba(103,54,78,.18);cursor:pointer;white-space:normal;box-shadow:none}
+.r5-tabs button[aria-pressed=true]{background:#713650;color:#fff;border-color:#713650}
+.r5-tabs button:focus-visible,.r5-pager button:focus-visible,.r5-links button:focus-visible{outline:3px solid #db77a9;outline-offset:2px}
+.r5-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px;font-size:.85em}
+.r5-pager button:disabled{opacity:.45;cursor:default}.r5-pager span{min-width:82px;text-align:center}
+.r5-links{display:flex;gap:8px;flex-wrap:wrap}.r5-filter{display:flex;gap:10px;margin:0 0 10px;align-items:end}.r5-filter label{font-size:.8rem;flex:1;min-width:0;display:grid;gap:4px;text-align:left}.r5-filter label:last-child{flex:.45}
+.r5-filter input,.r5-filter select,#r5WebSearch{box-sizing:border-box;width:100%;min-width:0;padding:10px 12px;min-height:42px;border:1px solid #d4a7ba;border-radius:8px;background:#fff9fc;color:#43293c;font:inherit}
+#seedStoreWindow:not(.hidden){display:flex;flex-direction:column;height:min(86dvh,760px);max-height:91dvh;box-sizing:border-box;overflow:hidden}
+#seedStoreWindow.hidden{display:none!important}
+#seedStoreWindow .r5-store{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;max-height:none;margin:0;padding:0 10px}
+#seedStoreWindow .r5-wallet{flex:0 0 auto}#seedStoreWindow .r5-wallet .mickyWallet{padding:10px 14px;margin:0 0 7px}
+#seedStoreWindow .r5-tabs{flex:0 0 auto;margin-bottom:6px;gap:5px}
+#seedStoreWindow .r5-tabs button{flex:1;font-size:.85rem;min-width:80px;padding:7px 8px}
+#seedStoreWindow .r5-store-scroll{overflow:auto;min-height:0;flex:1;padding:0 3px 12px;overscroll-behavior:contain}
+#seedStoreWindow .r5-status:empty{display:none}#seedStoreWindow .r5-status{margin:3px;font-size:.82rem}
+#seedStoreWindow .seedShopGrid,#seedStoreWindow .secretShelfGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#seedStoreWindow .seedShopCard,#seedStoreWindow .vaultItem{min-width:0;padding:10px;border-radius:10px;margin:0;box-shadow:none;gap:6px}
+#seedStoreWindow .seedPhoto{height:76px;max-width:100%;object-fit:contain;margin:0 auto}
+#seedStoreWindow .seedShopCard h4{font-size:.9rem;margin:5px 0}#seedStoreWindow .seedShopCard button{min-height:38px}
+#seedStoreWindow .storeExpansionPanel>h3{margin:8px 0;font-size:1.1rem}
+#seedStoreWindow .seedStoreIntro{font-size:.8rem;margin:6px 0 10px;opacity:.9}
+.r5-owned-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:5px 0 14px;padding:0;list-style:none}.r5-owned-list li{padding:8px;background:rgba(255,255,255,.65);color:#482735;border-radius:8px}
+.r5-disclosure{padding:10px;border:1px solid rgba(127,80,109,.3);border-radius:9px;margin:10px 0}.r5-disclosure summary{cursor:pointer;font-weight:650}
+#openWhenWindow .letterList,#openWhenFolderWindow .letterList{display:grid;gap:8px}
+#openWhenWindow .letterButton,#openWhenFolderWindow .letterButton{font-size:.94rem;text-align:left;padding:12px;min-height:44px;box-shadow:none}
+#purchasedLettersBox .purchasedLetter{padding:12px;margin:8px 0;border-radius:10px}
+#missionWindow .missionArchiveNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+#missionWindow .missionArchiveView{line-height:1.5}.r5-back{margin-bottom:12px}
+#asAddons{padding:0!important;margin:8px 0!important;background:transparent!important;border:0!important}
+#asAddons details{margin:8px 0;padding:12px;border-radius:10px}
+#asAddons details[open]>summary{margin-bottom:10px}
+#uomUniversityContent .uomHero{padding:16px 18px;margin-bottom:12px}
+#uomUniversityContent .uomSubjectGrid{gap:10px}#uomUniversityContent .uomSubject{padding:12px;border-radius:10px}
+#uomUniversityContent .uomCoursePair{gap:6px}
+#uomUniversityContent .uomIntro{padding:8px 12px}
+.gardenApp .gardenTopGrid,.gardenApp .gardenInventoryPanel,.gardenApp .gardenPlotPanel,.gardenApp .gardenCollectionPanel{margin:8px 0;padding:12px;border-radius:12px}
+.gardenApp .gardenPanelHeading{flex-wrap:wrap;gap:8px}
+.browserBookmarks{gap:10px!important}
+#r5WebSearch{margin:10px 0}
+.dailyMailMessageCard,.dailyMailReplyBox,.personalityConsole,.aboutLizzyPanel{padding:12px!important;margin:8px 0!important;border-radius:12px!important}
+.dailyMailHeader,.ourDateCountdownHero{padding:16px!important}
+#dailyRewardHistorySection{max-height:320px;overflow:auto}
+.ge-archive-pager,.ge-pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px 0}
+/* Separate newspaper colour system from LizzyOS theme inheritance. */
+#browserPage .newsPage,.newsPage{background:#fcf8ef!important;color:#32261f!important;--news-ink:#32261f;--news-accent:#782d4b;line-height:1.5}
+#browserPage .newsPage :is(h1,h2,h3,h4,p,small,label,strong,b,span,li,summary,blockquote),.newsPage :is(h1,h2,h3,h4,p,small,label,strong,b,span,li,summary,blockquote){color:#32261f!important;text-shadow:none!important}
+#browserPage .newsPage :is(.newsBlog,.newsArticle,.newsBulletin,.newsTickerSection,.gobP1Section,.gob2Poll,.gobP1Published),.newsPage :is(.newsBlog,.newsArticle,.newsBulletin,.newsTickerSection,.gobP1Section,.gob2Poll,.gobP1Published){background:#fffdf7!important;border-color:#cfc1ae!important;color:#32261f!important;box-shadow:none!important}
+#browserPage .newsPage .ge-news,.newsPage .ge-news{background:#f2e5dc!important;border-color:#995b59!important;padding:18px!important}
+#browserPage .newsPage .ge-news h2,.newsPage .ge-news h2{color:#542437!important}
+#browserPage .newsPage .gobP1Jump,.newsPage .gobP1Jump{background:#eee4d1!important;color:#32261f!important;padding:12px!important}
+#browserPage .newsPage :is(button,a.gobP1Btn,.gobP1Jump a),.newsPage :is(button,a.gobP1Btn,.gobP1Jump a){background:#782d4b!important;color:#fff!important;border:1px solid #782d4b!important;box-shadow:none!important;text-shadow:none!important}
+#browserPage .newsPage button *, .newsPage button *{color:inherit!important}
+#browserPage .newsPage .r5-tabs button:not([aria-pressed=true]):not(.r5-today-poll),.newsPage .r5-tabs button:not([aria-pressed=true]):not(.r5-today-poll){background:#fffdf7!important;color:#542437!important;border-color:#c8aebb!important}
+#browserPage .newsPage a:not(.gobP1Jump a):not(.gobP1Btn),.newsPage a:not(.gobP1Jump a):not(.gobP1Btn){color:#782d4b!important}
+#browserPage .newsPage :is(input,select,textarea),.newsPage :is(input,select,textarea){background:#fffdf7!important;color:#32261f!important;border:1px solid #b4a693!important}
+#browserPage .newsPage .r5-tabs,.newsPage .r5-tabs{background:#ece1d2;border-color:#cfc1ae;margin:12px 0}
+#browserPage .newsPage .r5-off,.newsPage .r5-off{display:none!important}
+@media(max-width:600px){.r5-tabs{gap:4px;padding:4px}.r5-tabs button{font-size:.79rem;min-height:38px;padding:7px 10px}#seedStoreWindow .seedShopGrid,#seedStoreWindow .secretShelfGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#seedStoreWindow .r5-tabs button{min-width:29%}#seedStoreWindow .seedPhoto{height:62px}.r5-filter{gap:6px}.r5-pager{gap:6px}}
+
+.ge-page{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0}.r5-sync-status{font-size:.76rem;margin:3px 0 8px;color:inherit}
+.r5-mission-section{margin:9px 0;border:1px solid rgba(130,83,111,.3);border-radius:10px;padding:10px}.r5-mission-section>summary{cursor:pointer;font-weight:650}.r5-mission-section .missionSection{margin:9px 0 0;padding:5px;box-shadow:none}

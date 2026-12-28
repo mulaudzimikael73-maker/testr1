@@ -782,11 +782,11 @@
                 </div>
 
                 <nav class="missionArchiveNav" role="group" aria-label="Choose a mission report">
-                    <button type="button" class="missionArchiveBtn isActive" data-open-mission="001" aria-pressed="true">🎳 Mission #001 — Bowling</button>
+                    <button type="button" class="missionArchiveBtn" data-open-mission="001" aria-pressed="false">🎳 Mission #001 — Bowling</button>
                     <button type="button" class="missionArchiveBtn" data-open-mission="002" aria-pressed="false">🎬 Mission #002 — Eastgate</button>
                 </nav>
 
-                <div id="mission001View" class="missionArchiveView">
+                <button type="button" id="r5MissionBack" class="r5-back hidden">← All missions</button><div id="mission001View" class="missionArchiveView hidden" hidden>
                 <div class="missionStatus">✅ MISSION COMPLETE</div>
 
                 <section class="missionSection">
@@ -1208,7 +1208,7 @@ Batman (identity still officially classified)</p>
             </div>
 
             <div class="windowScroll">
-                <div id="letterList" class="letterList">
+                <nav id="r5LetterTabs" class="r5-tabs"><button data-r5-letters="all" aria-pressed="true">All</button><button data-r5-letters="original">Original</button><button data-r5-letters="purchased">Purchased</button><button data-r5-letters="unread">Unread</button></nav><p id="r5LetterEmpty" hidden>No letters in this category yet.</p><div id="letterList" class="letterList">
                     <button class="letterButton" data-letter="miss">❤️ Open when you miss me</button>
                     <button class="letterButton" data-letter="amazing">🌸 Open when you need reminding how amazing you are</button>
                     <button class="letterButton" data-letter="hug">🫂 Open when you need a hug</button>
@@ -1218,7 +1218,7 @@ Batman (identity still officially classified)</p>
                     <button class="letterButton" data-letter="overthinking">🧠 Open when you’re overthinking everything <span style="font-size:.75em;opacity:.8">— FREE</span></button>
                 </div>
                 <!-- Part 2: always-present free follow-up form for original & purchased letters -->
-                <div id="presidentialP2Followups" aria-label="Ask Mikael about an Open When letter"></div>
+                <details id="r5LetterFollowup" class="r5-disclosure"><summary>Ask Mikael about a letter</summary><div id="presidentialP2Followups" aria-label="Ask Mikael about an Open When letter"></div></details>
 
                 <article id="letterContent" class="letterPaper hidden">
                     <h3 id="letterTitle"></h3>
@@ -1551,7 +1551,7 @@ Batman (identity still officially classified)</p>
                 <h2>🌷 Lizzy's Garden</h2>
             </div>
 
-            <div class="windowScroll gardenApp">
+            <div class="windowScroll gardenApp"><nav id="r5GardenTabs" class="r5-tabs"><button data-r5-garden="garden" aria-pressed="true">Garden</button><button data-r5-garden="inventory">Seeds</button><button data-r5-garden="collection">Collection</button><button data-r5-garden="weather">Weather & upgrades</button></nav>
                 <div class="gardenTopGrid">
                     <section class="gardenWeatherCard">
                         <div class="weatherHeadline">
@@ -1695,7 +1695,7 @@ Batman (identity still officially classified)</p>
                     </div>
                 </div>
                 
-                <div id="tokenJarList" class="tokenJarList"></div>
+                <nav id="r5TokenTabs" class="r5-tabs"><button data-r5-token="available" aria-pressed="true">Available</button><button data-r5-token="history">Redeemed</button></nav><div id="tokenJarList" class="tokenJarList"></div>
                 <div class="tokenHistorySection">
                     <h3>Redeemed Tokens</h3>
                     <div id="tokenRedeemHistory" class="tokenRedeemHistory"></div>
@@ -2109,10 +2109,10 @@ if (window.netlifyIdentity) {
 
 <!-- Secret Shelf content must load BEFORE the Open When reader and store. -->
 <script src="lizzy-v3-secret-content.js?v=20261109-shelf-recovery-v1"></script>
-<script src="script.js?v=20261228-ge4"></script>
+<script src="script.js?v=20261228-r5"></script>
 <script src="living-desktop.js?v=20260930-heist-v3-locked"></script>
 
-<link rel="stylesheet" href="gobshite-part1.css?v=20261122-editorial-r3"><script defer src="internet.js?v=20261228-ge4"></script><script defer src="gobshite-part1.js?v=20261224-ge2"></script>
+<link rel="stylesheet" href="gobshite-part1.css?v=20261122-editorial-r3"><script defer src="internet.js?v=20261228-r5"></script><script defer src="gobshite-part1.js?v=20261224-ge2"></script>
 <script defer src="article-polls-v2.js?v=20261224-ge2"></script>
 <script defer src="market-entertainment.js?v=20261228-ge4"></script>
 
@@ -2125,32 +2125,29 @@ if (window.netlifyIdentity) {
                 </div>
                 <strong>🌱 Lizzy's Seed Store</strong>
             </div>
-            <div class="seedStoreBody">
+            <div class="seedStoreBody r5-store"><div class="r5-wallet">
                 <div class="mickyWalletCard">
                     <div><small>MICKY WALLET</small><h2>💵 <span id="mickyBalance">0</span> MB</h2></div>
-                    <button id="claimMickyAllowance">Claim Minimum Wage +12 MB</button>
+                    <small>Available balance</small>
                 </div>
-                <div id="mickyAllowanceStatus" class="seedStoreStatus"></div>
+                </div><nav class="storeExpansionTabs r5-tabs" aria-label="Store sections">
+ <button data-store-tab="seeds" aria-pressed="true">Seeds</button><button data-store-tab="jobs">Earn MB</button><button data-store-tab="extras">Extras</button><button data-store-tab="secret">Secret Shelf</button><button data-store-tab="owned">My Items</button><button data-store-tab="bank">Bank</button>
+ </nav><div id="seedStoreStatus" class="seedStoreStatus r5-status" role="status"></div><div id="r5StoreScroll" class="r5-store-scroll">
+ <section id="r5JobsPanel" class="storeExpansionPanel hidden"><button id="claimMickyAllowance">Claim Minimum Wage +12 MB</button><div id="mickyAllowanceStatus" class="seedStoreStatus"></div>
                 <h3>💼 Today's Micky Jobs</h3>
                 <p class="seedStoreIntro">Five missions are selected each day from 50 possible jobs. Complete them to earn Micky Bucs.</p>
                 <div id="mickyJobsList" class="mickyJobsGrid"></div>
-                <h3>🛍️ Seed Shop</h3>
+                </section><section id="r5SeedsPanel" class="storeExpansionPanel"><h3>Seed shop</h3><div class="r5-filter"><label>Find a seed<input id="r5SeedSearch" type="search" placeholder="Rose, cherry, tulip…" autocomplete="off"></label><label>Type<select id="r5SeedType"><option value="all">All</option><option value="flowers">Flowers</option><option value="trees">Trees</option><option value="supplies">Supplies</option></select></label></div>
                 <p class="seedStoreIntro">Purchased seeds are added directly to your existing Garden inventory.</p>
                 <div id="seedShopList" class="seedShopGrid"></div>
-                <div id="seedStoreStatus" class="seedStoreStatus"></div>
-                <div class="storeExpansionTabs">
-                    <button data-store-tab="extras">✨ Extras</button>
-                    <button data-store-tab="bank">🏦 Micky Bank</button>
-                    <button data-store-tab="achievements">🏆 Achievements</button>
-                    <button data-store-tab="secret">🔒 Secret Shelf</button>
-                </div>
-                <section id="storeExtrasPanel" class="storeExpansionPanel">
+                <div class="r5-pager"><button id="r5SeedsPrev">Previous</button><span id="r5SeedsCount" role="status"></span><button id="r5SeedsNext">Next</button></div></section><section id="storeExtrasPanel" class="storeExpansionPanel hidden">
                     <h3>✨ Store Extras</h3>
                     <div id="classifiedItemCard" class="classifiedItemCard"></div>
                     <div id="storeExtrasList" class="seedShopGrid"></div>
-                    <section id="purchasedExtrasBox" class="purchasedExtrasBox"><h3>🎒 My Extras</h3><p class="seedStoreIntro">Purchased extras will appear here.</p></section>
+                    </section><section id="r5OwnedPanel" class="storeExpansionPanel hidden"><h3>My seeds & supplies</h3><div id="r5OwnedSeeds"></div><section id="purchasedExtrasBox" class="purchasedExtrasBox"><h3>🎒 My Extras</h3><p class="seedStoreIntro">Purchased extras will appear here.</p></section>
+ <div class="r5-links"><button data-r5-open="openWhenIcon">My letters</button><button data-r5-open="tokenJarIcon">My tokens</button><button data-r5-open="classifiedFolderIcon">Classified files</button></div>
                 </section>
-                <section id="mickyBankPanel" class="storeExpansionPanel hidden">
+                <nav id="r5BankNav" class="r5-tabs hidden"><button data-store-tab="bank">Savings</button><button data-store-tab="achievements">Achievements</button></nav><section id="mickyBankPanel" class="storeExpansionPanel hidden">
                     <h3>🏦 Bank of Micky</h3>
                     <div class="bankCard">
                         <p>Wallet: <strong><span id="bankWalletBalance">0</span> MB</strong></p>
@@ -2179,11 +2176,11 @@ if (window.netlifyIdentity) {
                     </div>
                 </section>
 
-                <button id="closeSeedStore" class="secondaryButton">Close Store</button>
+                </div><button id="closeSeedStore" class="secondaryButton">Close Store</button>
             </div>
         </div>
 
-<script src="r4-purchase-receipts.js?v=20261228-ge4"></script><script src="seed-store.js?v=20261228-ge4"></script>
+<script src="r4-purchase-receipts.js?v=20261228-r5"></script><script src="seed-store.js?v=20261228-r5"></script>
 <script src="letter-notifications.js?v=20260930-heist-v3-locked"></script>
 <script src="mikael-exe.js?v=20260822-v29-layout"></script>
 
@@ -2208,7 +2205,7 @@ if (window.netlifyIdentity) {
 </div>
 
 <link rel="stylesheet" href="gotham-stage3.css?v=gotham-ai-r1-20261124"><script src="gotham-stage3.js?v=gotham-ai-r1-20261124"></script>
-<script src="gotham-chat.js?v=gotham-cfai-r1-20261124"></script><script src="assistant-enhancements.js?v=gotham-ai-r2-20261124"></script>
+<script src="gotham-chat.js?v=gotham-cfai-r1-20261124"></script><script src="assistant-enhancements.js?v=20261228-r5"></script>
 <script src="fun-apps.js?v=20261122-next"></script>
 <script src="interactive-rewards.js?v=20260930-heist-v3-locked"></script>
 <script src="telegram-bank-sync.js?v=20261227-ge3"></script>
@@ -2220,10 +2217,10 @@ if (window.netlifyIdentity) {
 <!-- V3-only University & Tiny Victories modules: uses existing /v3 Worker. -->
 <script src="uom-data-v3.js?v=20261122-restore-r1"></script>
 <script src="uom-theory-v3.js?v=20261122-restore-r1"></script>
-<script src="uom-v3.js?v=20261122-restore-r1"></script>
+<script src="uom-v3.js?v=20261228-r5"></script>
 <script src="tiny-victories-v3.js?v=20261104-award-replies-v3"></script>
 <script src="presidential-part3.js?v=20261122-next"></script>
 <script src="uom-launcher-repair.js?v=20261122-restore-r1"></script>
 <script src="evidence-box-v2.js?v=20261122-detective"></script>
-<script src="presidential-part2.js?v=20261122-next"></script><script src="girlfriend-era.js?v=20261228-ge4"></script><link rel="stylesheet" href="r4-polish.css?v=20261228-ge4"></body>
+<script src="presidential-part2.js?v=20261122-next"></script><script src="girlfriend-era.js?v=20261228-r5"></script><link rel="stylesheet" href="r4-polish.css?v=20261228-ge4"><link rel="stylesheet" href="r5-layout.css?v=20261228-r5"><script src="r5-layout.js?v=20261228-r5"></script></body>
 </html>

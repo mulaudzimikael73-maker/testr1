@@ -1,0 +1,19 @@
+/* Our World directory and single-app views. */
+.r5-world-head{display:flex;align-items:center;gap:18px;padding:18px 0!important;border-bottom:1px solid rgba(83,43,65,.14);margin-bottom:20px}
+.r5-world-head h1{font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.16;margin:0 0 4px;color:#301f2c}
+.r5-world-head p{margin:0;color:#765264;font-size:.9rem}
+.r5-world-hub{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.r5-world-hub>*{min-width:0}
+.r5-world-hub #ge-our-world-mount{display:contents}
+.r5-world-hub #ge-our-world-mount:empty{display:none!important}
+.r5-world-hub button,.r5-world-hub a{min-height:100px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;text-align:center;white-space:normal;border-radius:14px;padding:12px;background:#fff8fc;border:1px solid #dfb8cb;color:#421f36;font-size:1rem;box-shadow:none;text-decoration:none}
+.r5-world-hub button span,.r5-world-hub a span{font-size:1.6rem}
+#worldHub[hidden],.tab:not(.active),#r5ComposeLetter[hidden],#r5ReplyLetters[hidden],#ge-world-archive[hidden]{display:none!important}
+.r5-world-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.r5-world-games a{display:block;text-align:center;padding:16px;border-radius:12px}
+.r5-letter-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.r5-letter-nav button[aria-pressed=true]{background:#713650;color:#fff}
+.ge-pager,.ge-archive-pager{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0}
+@media(max-width:600px){.r5-world-head{gap:9px}.r5-world-head .backBtn{padding:10px;font-size:.78rem}.r5-world-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.r5-world-hub button,.r5-world-hub a{min-height:90px;font-size:.86rem}}
+
+.ge-page{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0}

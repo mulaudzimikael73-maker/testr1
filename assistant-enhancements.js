@@ -61,7 +61,7 @@ function decorate(w){modal=w;if(pollId)clearInterval(pollId);const main=w.queryS
  w.querySelector('#asLoadHints').onclick=hints;w.querySelector('#asGetHint').onclick=getHint;
  w.querySelector('[data-as-daily-check]').onclick=()=>daily(0,true);for(let i=1;i<=3;i++){const name=i===1?'[data-as-daily-hint]':`[data-as-daily-hint${i}]`;w.querySelector(name).onclick=()=>daily(i,false);}
  w.querySelector('#asClearHistory').onclick=()=>{if(confirm('Delete all saved Assistant conversations from this browser?')){save(HISTORY,[]);history();}};
- history();daily();loadRequests();pollId=setInterval(()=>{if(!w.isConnected){clearInterval(pollId);pollId=null;return;}loadRequests();},18000);
+ window.LizzyR5?.assistant(w);history();daily();loadRequests();pollId=setInterval(()=>{if(!w.isConnected){clearInterval(pollId);pollId=null;return;}loadRequests();},18000);
 }
 window.LizzyAssistantUpgrades={decorate,record,style};
 })();

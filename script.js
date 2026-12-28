@@ -888,7 +888,7 @@ function renderFirstDateBadge(){
 missionIcon?.addEventListener("click", () => {
 
     missionWindow?.classList.remove("hidden");
-    openMissionReport("001");
+    if(window.LizzyR5?.missionHome)window.LizzyR5.missionHome();else openMissionReport("001");
 
     unlockAchievement("Opened Mission Log 🗂️");
 

@@ -1716,7 +1716,8 @@ function homeExtras(){
    device polls, applies them, and publishes a small snapshot back)
    ===================================================================== */
 const WORKER="https://mickyhq-test.mulaudzimikael73.workers.dev/";
-const hqPost=async body=>{const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({type:body.action,...body,deviceToken:localStorage.getItem("lizzy_ge_device_r3")||""})});const d=await r.json();if(!r.ok||d.success===false)throw new Error(d.error||"HQ sync failed");return d};
+const hqPost=async body=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),45000);try{const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},signal:ctl.signal,body:JSON.stringify({type:body.action,...body,deviceToken:localStorage.getItem("lizzy_ge_device_r3")||""})});const d=await r.json();if(!r.ok||d.success===false)throw new Error(d.error||"HQ sync failed");return d}finally{clearTimeout(timer)}};
+
 async function applyCommand(c){
   const p=c.postId?(c.postId==="latest"?state.posts.find(x=>x.userId==="lizzy"):state.posts.find(x=>x.id===c.postId)):null,save=()=>Store.savePost(p);
   if(["like","react","comment","reply","pin"].includes(c.kind)&&!p)return false;
@@ -1766,7 +1767,7 @@ function blobDataURL(blob){return new Promise((res,rej)=>{const r=new FileReader
 function imagePreviewDataURL(src,maxSide=640,quality=.72){return new Promise((res,rej)=>{
   if(!src)return rej(new Error("No image"));
   const im=new Image(),finish=()=>{try{const scale=Math.min(1,maxSide/Math.max(im.naturalWidth||1,im.naturalHeight||1)),c=document.createElement("canvas");c.width=Math.max(1,Math.round((im.naturalWidth||1)*scale));c.height=Math.max(1,Math.round((im.naturalHeight||1)*scale));const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",quality))}catch(e){rej(e)}};
-  im.onload=finish;im.onerror=()=>rej(new Error("Image preview failed"));im.src=src;
+  im.onload=finish;im.onerror=()=>rej(new Error("Image preview failed"));im.src=src;setTimeout(()=>rej(new Error("Image preview timed out")),8000);
 })}
 function videoPosterDataURL(blob,maxSide=640,quality=.7){return new Promise((resolve,reject)=>{
   if(!(blob instanceof Blob))return reject(new Error("No video blob"));
@@ -1775,7 +1776,7 @@ function videoPosterDataURL(blob,maxSide=640,quality=.7){return new Promise((res
   const capture=()=>{if(done)return;done=true;try{const w=v.videoWidth||640,h=v.videoHeight||360,scale=Math.min(1,maxSide/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));c.getContext("2d").drawImage(v,0,0,c.width,c.height);const out=c.toDataURL("image/jpeg",quality);cleanup();resolve(out)}catch(e){cleanup();reject(e)}};
   v.muted=true;v.playsInline=true;v.preload="metadata";
   v.onloadedmetadata=()=>{try{v.currentTime=Math.min(Math.max(.15,(Number(v.duration)||1)*.12),Math.max(.15,(Number(v.duration)||1)-.05))}catch{capture()}};
-  v.onseeked=capture;v.onloadeddata=()=>{if(!Number.isFinite(v.duration)||v.duration<=.2)capture()};v.onerror=()=>{cleanup();reject(new Error("Video preview failed"))};v.src=url;
+  v.onseeked=capture;v.onloadeddata=()=>{if(!Number.isFinite(v.duration)||v.duration<=.2)capture()};v.onerror=()=>{cleanup();reject(new Error("Video preview failed"))};v.src=url;setTimeout(()=>{if(!done){done=true;cleanup();reject(new Error("Video preview timed out"))}},8000);
 })}
 async function syncPostMediaToHQ(p){
   if(!p||!CONFIG.humans.includes(p.userId))return;
@@ -1793,13 +1794,12 @@ async function syncPostMediaToHQ(p){
     if(out&&out.success!==false)await Store.setMeta(marker,true);
   }catch{}
 }
+const mediaRetryAt=new Map();
 async function pushSnapshot(){
-  const latest=state.posts.slice(0,45),lizzy=state.posts.filter(p=>p.userId==="lizzy").slice(0,20),seen=new Set(),picked=[];
+  const latest=state.posts.slice(0,45),lizzy=state.posts.filter(p=>CONFIG.humans.includes(p.userId)),seen=new Set(),picked=[];
   for(const p of [...lizzy,...latest]){if(!seen.has(p.id)){seen.add(p.id);picked.push(p)}}
   picked.sort((a,b)=>b.createdAt-a.createdAt);
-  const chosen=picked.slice(0,60);
-  const mediaPosts=chosen.filter(p=>CONFIG.humans.includes(p.userId)&&(p.mediaType==="video"||p.image)).slice(0,12);
-  for(const p of mediaPosts)await syncPostMediaToHQ(p);
+  const chosen=picked;
   const posts=chosen.map(p=>({
     id:p.id,userId:p.userId,modifiedAt:p.r4ModifiedAt||p.createdAt,deletedComments:p.r4DeletedComments||[],caption:(p.caption||"").slice(0,180),mood:p.mood||"",audience:p.audience||"everyone",mediaType:p.mediaType||"photo",duration:Number(p.duration||0)||0,
     mediaAvailable:CONFIG.humans.includes(p.userId)&&!!(p.mediaType==="video"||p.image),
@@ -1807,10 +1807,11 @@ async function pushSnapshot(){
     hqReactionVersion:p.hqReactionVersion||null,mine:p.reactions.mikael||null,rx:Object.values(p.reactions||{}).reduce((a,r)=>(a[r]=(a[r]||0)+1,a),{}),createdAt:p.createdAt,
     comments:(p.comments||[]).slice(-8).map(c=>({id:c.id,userId:c.userId,text:String(c.text||"").slice(0,100),parentId:c.parentId||null,pinned:!!c.pinned}))
   }));
-  const sig=JSON.stringify(posts);if(sig===snapSig)return;
+  const sig=JSON.stringify(posts);
   const prior=await Store.getMeta("mg-r4-versions",{}),changed=posts.filter(p=>prior[p.id]!==JSON.stringify(p));
-  if(changed.length){await hqPost({action:"mg_snapshot_put",snapshot:{at:Date.now(),posts:changed}});for(const p of changed)prior[p.id]=JSON.stringify(p);await Store.setMeta("mg-r4-versions",prior)}
+  for(let i=0;i<changed.length;i+=40){const batch=changed.slice(i,i+40);await hqPost({action:"mg_snapshot_put",snapshot:{at:Date.now(),posts:batch}});for(const p of batch)prior[p.id]=JSON.stringify(p);await Store.setMeta("mg-r4-versions",prior)}
   snapSig=sig;
+  let attempts=0;for(const p of chosen){if(attempts>=4)break;if(!CONFIG.humans.includes(p.userId)||!(p.mediaType==="video"||p.image))continue;if(await Store.getMeta(`mg-media-synced:${HQ_MEDIA_SYNC_VERSION}:${p.id}`,false))continue;const last=mediaRetryAt.get(p.id)||0;if(Date.now()-last<60000)continue;mediaRetryAt.set(p.id,Date.now());attempts++;await syncPostMediaToHQ(p)}
 }
 async function pollHQ(){
   if(hqBusy)return;
