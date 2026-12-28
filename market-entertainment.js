@@ -172,8 +172,8 @@ async function playEntertainment(id){
  }
 }
 
-async function worldApi(action,body={}){if(!WORKER)throw new Error("LizzyOS Worker not configured");const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...body}),cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw new Error(d.error||`Request failed (${r.status})`);return d}
-async function getWorldQueue(){if(!WORKER)return[];const r=await fetch(WORKER+"?action=world_queue",{cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)return[];return d.commands||[]}
+async function worldApi(action,body={}){if(!WORKER)throw new Error("LizzyOS Worker not configured");const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...body,deviceToken:localStorage.getItem("lizzy_ge_device_r3")||""}),cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw new Error(d.error||`Request failed (${r.status})`);return d}
+async function getWorldQueue(){if(!WORKER)return[];if(localStorage.getItem("lizzy_ge_device_r3")){try{return (await worldApi("world_queue_private")).commands||[]}catch{}}const r=await fetch(WORKER+"?action=world_queue",{cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)return[];return d.commands||[]}
 function marketMove(s,tickers,pct){for(const ticker of tickers){if(s.frozen[ticker]&&pct!==0)continue;const p=Math.max(1,round(s.prices[ticker]*(1+pct/100)));s.prices[ticker]=p;(s.history[ticker]||(s.history[ticker]=[])).push({t:Date.now(),p});s.history[ticker]=s.history[ticker].slice(-72)}}
 function applyMarketCommand(c){const s=marketState(),all=STOCKS.map(x=>x.ticker),ticker=String(c.ticker||"").toUpperCase(),targets=c.scope==="market"?all:(STOCKS.some(x=>x.ticker===ticker)?[ticker]:[]);if(!targets.length&&c.action!=="set_mode")return;let pct=Number(c.percent);if(!Number.isFinite(pct)||pct<=0)pct=undefined;switch(c.action){case"pump":marketMove(s,targets,pct||12);break;case"drop":marketMove(s,targets,-(pct||12));break;case"crash":marketMove(s,targets,-(pct||35));break;case"rally":marketMove(s,targets,pct||22);break;case"recover":marketMove(s,targets,pct||15);break;case"gradual_rise":{const total=pct||12,steps=6;marketMove(s,targets,total/steps);targets.forEach(t=>s.trends[t]={perTick:(total/100)/steps,remaining:steps-1});break}case"gradual_decline":{const total=-(pct||12),steps=6;marketMove(s,targets,total/steps);targets.forEach(t=>s.trends[t]={perTick:(total/100)/steps,remaining:steps-1});break}case"freeze":targets.forEach(t=>s.frozen[t]=true);break;case"unfreeze":targets.forEach(t=>delete s.frozen[t]);break;case"set_mode":s.mode=c.mode||"normal";break;default:return}
  const automaticAction=c.action==="set_mode"?(c.mode==="crash"?"crash":c.mode==="rally"||c.mode==="bubble"?"rally":c.mode==="normal"?"recover":null):c.action;
@@ -201,7 +201,7 @@ async function syncEntertainmentPurchases(){
  purchaseSyncRunning=true;
  try{
   for(const p of entState().purchases){
-   if(p.remoteTicketSaved&&p.remoteTelegramNotified)continue;
+   if(p.r4RemoteTicketSaved&&p.r4NoticeAttempted)continue;
    const attempted=Number(purchaseAttempts.get(p.id)||0);
    if(attempted&&Date.now()-attempted<45000)continue;
    purchaseAttempts.set(p.id,Date.now());
@@ -209,16 +209,37 @@ async function syncEntertainmentPurchases(){
     const answer=await worldApi('world_ent_purchase',{purchase:p});
     if(answer?.stored){
      const fresh=entState(),row=fresh.purchases.find(x=>x.id===p.id);
-     if(row){row.remoteTicketSaved=true;if(answer.notified)row.remoteTelegramNotified=true;saveEnt(fresh)}
+     if(row){row.remoteTicketSaved=true;row.r4RemoteTicketSaved=true;row.r4NoticeAttempted=!!answer.noticeAttempted;if(answer.notified)row.remoteTelegramNotified=true;saveEnt(fresh)}
     }
     if(!answer?.notified&&answer?.telegramError)console.warn('Entertainment Telegram alert pending:',answer.telegramError);
    }catch(e){console.warn('Entertainment ticket syncing will retry:',e?.message||e)}
   }
  }finally{purchaseSyncRunning=false}
 }
-async function pushSnapshot(){await syncEntertainmentPurchases();try{const s=marketTick(),e=entState();await worldApi("world_snapshot_put",{snapshot:{at:Date.now(),cash:core.bankSpendable(),stocks:STOCKS.map(st=>({ticker:st.ticker,name:st.name,price:s.prices[st.ticker],frozen:!!s.frozen[st.ticker]})),marketMode:s.mode,purchases:e.purchases.map(p=>({id:p.id,type:p.type,title:p.title,tier:p.tier,price:p.price,boughtAt:p.boughtAt,status:p.status,mediaType:p.mediaType}))}})}catch{}}
+async function pushSnapshot(){await syncEntertainmentPurchases();try{const s=marketTick(),e=entState();await worldApi("world_snapshot_put",{snapshot:{at:Date.now(),cash:core.bankSpendable(),stocks:STOCKS.map(st=>({ticker:st.ticker,name:st.name,price:s.prices[st.ticker],frozen:!!s.frozen[st.ticker]})),marketMode:s.mode,holdings:s.holdings,portfolioValue:totalPortfolio(s),portfolioCost:totalCost(s),purchases:e.purchases.map(p=>({id:p.id,type:p.type,title:p.title,tier:p.tier,price:p.price,boughtAt:p.boughtAt,status:p.status,mediaType:p.mediaType}))}})}catch{}}
+let worldSyncBusy=false;
+async function syncR4Tickets(){
+ if(!localStorage.getItem("lizzy_ge_device_r3"))return;
+ const out=await worldApi("world_ticket_list");
+ for(const t of out.tickets||[]){
+  let st=entState(),p=st.purchases.find(x=>x.id===t.id);
+  if(!p){p={id:t.id,type:t.type,title:t.title,tier:t.tier,price:t.price,boughtAt:t.boughtAt,status:"waiting",mediaType:t.mediaType,remoteTicketSaved:true,r4RemoteTicketSaved:true,r4NoticeAttempted:true};st.purchases.push(p);saveEnt(st)}
+  if(!t.mediaId)continue;
+  if(p.remoteMediaId!==t.mediaId||!await MediaDB.get(p.id)){
+   const d=await worldApi("world_media_get",{mediaId:t.mediaId});if(!d.media?.data)continue;
+   await MediaDB.put(p.id,d.media);
+   st=entState();p=st.purchases.find(x=>x.id===t.id);if(!p)continue;
+   Object.assign(p,{status:"ready",mediaId:p.id,remoteMediaId:t.mediaId,deliveredAt:Date.now(),mediaType:d.media.mediaType||p.mediaType});saveEnt(st);
+   if(document.querySelector(".entSite"))entertainment();
+  }
+  if(t.status!=="ready")await worldApi("world_ticket_ack",{id:t.id,mediaId:t.mediaId});
+ }
+}
 async function syncWorld(){
+ if(worldSyncBusy)return;worldSyncBusy=true;
  try{
+  try{await syncEntertainmentPurchases();await syncR4Tickets()}catch(e){console.warn("Ticket sync will retry",e.message)}
+
   const cmds=await getWorldQueue(),ids=[];
   for(const c of cmds){
    try{
@@ -232,11 +253,11 @@ async function syncWorld(){
   }
   if(ids.length)await worldApi("world_ack",{ids});
   await pushSnapshot();
- }catch(e){console.warn("Entertainment sync error",e?.message||e);}
+ }catch(e){console.warn("Entertainment sync error",e?.message||e);}finally{worldSyncBusy=false}
 }
 function open(site){site==="market"?market():entertainment()}
 $("browserPage")?.addEventListener("click",e=>{const buy=e.target.closest("[data-market-buy]")?.dataset.marketBuy;if(buy)return buyStock(buy);const sell=e.target.closest("[data-market-sell]")?.dataset.marketSell;if(sell)return sellStock(sell);const eb=e.target.closest("[data-ent-buy]");if(eb)return purchaseEntertainment(eb.dataset.entBuy,eb.dataset.entTier,eb.dataset.entPrice);const play=e.target.closest("[data-ent-play]")?.dataset.entPlay;if(play)playEntertainment(play)});
 window.LizzyMarketEntertainment={open,market,entertainment,sync:syncWorld};
 window.addEventListener("bankOfMickyUpdated",()=>{if(document.querySelector(".marketSite"))market();if(document.querySelector(".entSite"))entertainment()});
-marketTick();syncWorld();setInterval(syncWorld,10000);setInterval(()=>{marketTick();if(document.querySelector(".marketSite"))market()},MARKET_TICK_MS);window.addEventListener("focus",syncWorld);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncWorld()});
+marketTick();syncWorld();setInterval(()=>{if(!document.hidden)syncWorld()},15000);setInterval(()=>{marketTick();if(document.querySelector(".marketSite"))market()},MARKET_TICK_MS);window.addEventListener("focus",syncWorld);window.addEventListener("online",syncWorld);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncWorld()});
 })();

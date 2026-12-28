@@ -10,6 +10,10 @@ window.LIZZY_TELEGRAM_WORKER_URL = LIZZY_TELEGRAM_WORKER_URL;
 async function lizzyTelegramNotify(type, title, details, extra) {
   try {
     const walletBalance = Number(localStorage.getItem("lizzyMickyBucsV1") || 0);
+    if(["🛍️ SEED STORE PURCHASE","🛍️ STORE EXTRA PURCHASE","purchase","purchase_completed","store_purchase"].includes(type)){
+      const paid=extra?.cost??extra?.price??extra?.paid??String(details||"").match(/Paid:\s*(\d+(?:\.\d+)?)\s*MB/i)?.[1];
+      if(paid!=null&&window.LizzyR4Receipts?.record({title:extra?.actualTitle||extra?.item||title,price:paid,balance:extra?.balance??walletBalance,kind:type,status:type==="🛍️ SEED STORE PURCHASE"||String(details).includes("inventory updated successfully")?"delivered":"recorded"}))return true;
+    }
     const payload = JSON.stringify({
       type: type || "LizzyOS Activity",
       title: title || "New Activity",
@@ -74,7 +78,9 @@ let progress = 0;
 // Loading Screen
 // =============================================
 
+let returningToDesktop = new URLSearchParams(location.search).get("desktop")==="1";
 window.onload = () => {
+    if(returningToDesktop){loading.style.display="none";return;}
 
     setTimeout(() => {
 
@@ -730,8 +736,11 @@ function startTerminal(){
 (function restoreDesktopFromChildPage(){
     const params=new URLSearchParams(window.location.search);
     if(params.get("desktop")!=="1")return;
+    returningToDesktop=true;
     hideAll();
+    if(loading)loading.style.display="none";
     secretEnding.classList.remove("hidden");
+    progress=100;
     if(progressFill)progressFill.style.width="100%";
     if(terminal){terminal.classList.add("hidden");terminal.style.display="none";}
     if(desktopArea)desktopArea.classList.remove("hidden");

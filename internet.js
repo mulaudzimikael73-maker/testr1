@@ -847,7 +847,7 @@ function gobParagraphs(value){
 }
 function addedFullStory(story){
  if(!story || typeof story.body!=="string" || !story.body.trim())return "";
- return `<details class="newsExpandedReport" open>
+ return `<details class="newsExpandedReport">
    <summary>Read the full article</summary>
    ${gobParagraphs(story.body)}
    ${story.verdict?`<blockquote class="newsQuote"><strong>Editor's verdict:</strong> ${gobEscape(story.verdict)}</blockquote>`:""}
@@ -913,14 +913,14 @@ function news(){
     <div class="newsMasthead">
       <span class="newsLogo">📰</span>
       <div>
-        <h1>Micky's Daily News</h1>
-        <small>Your most trusted source inside LizzyOS • ${today}</small>
+        <h1>The Daily Gobshite</h1>
+        <small>Micky’s Daily News · ${today}</small>
       </div>
     </div>
     <div class="newsTagline">"All the news that's fit to print, and some that probably isn't."</div>
   </header>
 
-  <div class="gobP1Jump"><strong>🗞️ NEW: Lizzy’s Reader Desk</strong><span>Vote in today’s poll, buy your own headline or write a guest column.</span><a href="#gobP1Mount">Open the Reader Desk ↓</a></div>
+  <div class="gobP1Jump"><strong>Lizzy’s Reader Desk</strong><span>Vote in today’s poll, buy your own headline or write a guest column.</span><a href="#gobP1Mount">Open the Reader Desk ↓</a></div>
   <section class="newsBulletin">
     <div class="newsSectionTitle">🚨 Headlines Bulletin</div>
     <div class="newsHeadlineCard featured">

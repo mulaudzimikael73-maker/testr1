@@ -1,0 +1,66 @@
+/* R4 internal screens only. Desktop icon geometry, labels and palette untouched. */
+.ge-dialog{background:#fff9fc;color:#352136;border-color:#e2becf;width:min(92vw,700px);border-radius:18px;box-shadow:0 22px 80px #24132655}
+.ge-dialog-inner{padding:clamp(18px,4vw,30px)}
+.ge-dialog .ge-top{border-bottom:1px solid #e9d4df;padding-bottom:14px;justify-content:space-between;flex-wrap:nowrap}
+.ge-dialog .ge-top small{color:#8c5876}.ge-dialog .ge-top h2{font-size:22px;color:#44263b}
+#ge-panel-content{color:#352136}
+#ge-panel-content h3{color:#562e46;font-size:22px;line-height:1.2}
+#ge-panel-content h4{color:#48293d;margin:8px 0}
+.ge-dialog .ge-status{color:#784768}.ge-dialog .ge-status:empty{display:none}
+.ge-dialog .ge-card,.ge-dialog .ge-form{background:#fff;border:1px solid #edd8e3;color:#352136;border-radius:12px;padding:15px}
+.ge-dialog .ge-form label,.ge-dialog .ge-replies label{color:#5f4255}
+.ge-dialog input:not([type=checkbox]),.ge-dialog textarea,.ge-dialog select{background:#fff;border:1px solid #d6b6c8;color:#352136}
+.ge-dialog .ge-form small,.ge-dialog .ge-meta,.ge-dialog .ge-footer{color:#98617c}
+.ge-dialog button{background:#9f4a77;border-color:#9f4a77;color:white}
+.ge-dialog .ge-tabs button,.ge-dialog .ge-memory-actions button,.ge-dialog .ge-memory-tools button{background:#fff;color:#823b62;border-color:#e7c9d9}
+.ge-dialog .ge-tabs [aria-pressed=true],.ge-dialog .ge-memory-actions [aria-pressed=true]{background:#f6e1ed;color:#6b2d4e;border-color:#ca8aaf}
+.ge-dialog .ge-replies{border-color:#e9d4df}
+.ge-dialog .ge-card blockquote{background:#fff1f7;border-color:#cf8eaf}
+.ge-archive-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.ge-archive-head h3{margin:0!important}.ge-archive-head p{font-size:13px;margin:4px 0!important;opacity:.82}
+.ge-archive-head>button{flex:none}
+.ge-memory-actions{display:flex;gap:8px;align-items:center}.ge-memory-actions button{min-width:42px;font-size:18px}
+.ge-memory-tools{margin-top:8px}.ge-memory-tools summary,.ge-replies summary,.ge-form details summary{cursor:pointer;font-size:13px;font-weight:600}
+.ge-memory .ge-pre{line-height:1.6}
+.ge-empty{padding:18px 8px}
+.ge-world-archive{background:#fff2f8;color:#352136;border-color:#e5c5d5}
+.ge-world-archive:hover{background:#f3d4e8;color:#352136}
+.ge-dialog button:focus-visible,.ge-dialog input:focus-visible,.ge-dialog textarea:focus-visible{outline:2px solid #a44d77;outline-offset:2px}
+@media(max-width:500px){.ge-archive-head{align-items:flex-start;flex-direction:column}.ge-archive-head>button{width:100%}.ge-dialog .ge-tabs{gap:5px}.ge-dialog .ge-tabs button{padding:8px 10px}.ge-dialog-inner{padding:16px}}
+/* Editorial presentation only: original reader desk, purchases, polls, policies,
+   contributions and article mounts remain present and functional. */
+.newsPage{box-sizing:border-box!important;background:#fffdf7;color:#29231f!important;padding:clamp(12px,3vw,30px)!important;border:1px solid #ddd2bf;border-radius:3px;max-width:880px!important;line-height:1.55}
+.newsPage .newsHeader{border-top:4px double #332e28;border-bottom:3px double #332e28;padding:16px 0 13px;margin:0 0 16px}
+.newsPage .newsMasthead{gap:0}.newsPage .newsLogo{display:none}
+.newsPage .newsMasthead h1{font:700 clamp(32px,7vw,55px)/1 Georgia,serif;color:#29231f;letter-spacing:-.05em}
+.newsPage .newsMasthead small{font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.1em;color:#51483d}
+.newsPage .newsTagline{font:italic 13px Georgia,serif;color:#655b4e}
+.newsPage .newsSectionTitle{font:700 13px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #b4a58f;padding:0 0 8px;color:#614b37;margin:18px 0 8px}
+.newsPage .newsHeadlineCard,.newsPage .newsArticle{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#29231f!important;padding:13px 0!important;text-align:left}
+.newsPage .newsHeadlineCard.featured{border-bottom:1px solid #a99a83!important;padding:13px 0 23px!important}
+.newsPage .newsHeadlineCard.featured h2{font:700 clamp(24px,4.5vw,38px)/1.12 Georgia,serif;margin:8px 0 12px}
+.newsPage .newsHeadlineCard h3,.newsPage .newsArticle h2{font:700 21px/1.2 Georgia,serif;margin:6px 0 10px;color:#29231f}
+.newsPage .newsHeadlineCard p,.newsPage .newsArticle p,.newsPage .newsTicker li{font-size:14px;line-height:1.65;color:#332d26;opacity:1}
+.newsPage .newsLabel,.newsPage .newsByline{color:#765338!important;background:transparent!important;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.newsPage .newsHeadlineGrid{gap:18px}.newsPage .newsHeadlineGrid .newsHeadlineCard+.newsHeadlineCard{border-left:1px solid #dbcdb8!important;padding-left:18px!important}
+.newsPage .newsBlog,.newsPage .newsTickerSection{margin:18px 0}
+.newsPage .newsArticleBox,.newsPage .newsQuote{background:#f2e9d8!important;border:0!important;border-left:3px solid #9d7651!important;color:#332d26!important;border-radius:0!important}
+.newsPage .newsTicker{padding-left:20px}
+.newsPage .newsFooter{border-top:3px double #332e28;color:#61574b}
+.newsPage .newsHomeBtn{color:#fff;background:#3c3228}
+.newsPage .gobP1Jump{background:#f0e7d6!important;border:0!important;border-radius:0!important;color:#3d3126!important;padding:10px 12px!important;margin:10px 0!important}
+.newsPage .gobP1Jump a{color:#543c25!important}
+.newsPage .gobP1Jump span{display:none}
+.newsPage .gobP1Jump strong{font-size:13px}
+.newsPage .gobPolicy summary{color:#3a2c20}
+.newsPage .ge-news{background:#f4e5df;border-radius:0;border:0;border-left:3px solid #995e55;color:#422a28}
+@media(max-width:700px){.newsPage .newsHeadlineGrid{grid-template-columns:1fr;gap:0}.newsPage .newsHeadlineGrid .newsHeadlineCard+.newsHeadlineCard{border-left:0!important;border-top:1px solid #dbcdb8!important;padding-left:0!important}.newsPage .newsMasthead{flex-direction:row}.newsPage .newsHeadlineCard.featured h2{font-size:26px}}
+/* Only existing desktop window contents, not the launch grid or game canvases. */
+.desktopWindow .windowTop h2{line-height:1.25;overflow-wrap:anywhere}
+.desktopWindow .windowScroll{overscroll-behavior:contain;scrollbar-gutter:stable;min-width:0}
+
+#opening .glass,#storybook .glass,#story .glass{color:#55233e}
+#opening .glass h1,#opening .glass p,#storybook .glass h1,#storybook .glass h2,#storybook .glass p,#story .glass h1,#story .glass p{color:#55233e!important;text-shadow:none}
+#opening #startStory,#storybook #nextChapter{background:#a64779!important;color:white!important}
+.newsPage .gobP1Section{border-radius:6px;margin:12px 0}
+.newsPage .gob2Poll{border:1px solid #c8b89e;border-radius:6px;background:#fbf4e6}

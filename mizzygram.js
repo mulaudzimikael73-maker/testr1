@@ -1000,7 +1000,8 @@ const Store=(()=>{
     async allPosts(){return persistent?(await run("posts","readonly",s=>s.getAll()))||[]:[...mem.posts]},
     async savePost(p){
       if(!persistent){const i=mem.posts.findIndex(x=>x.id===p.id);i<0?mem.posts.push(p):mem.posts[i]=p;return}
-      await run("posts","readwrite",s=>s.put(p));
+      p.r4ModifiedAt=Date.now();await run("posts","readwrite",s=>s.put(p));
+      if(!state.booting&&CONFIG.humans.includes(p.userId))queueR4Sync();
     },
     async deletePost(id){
       if(!persistent){mem.posts=mem.posts.filter(x=>x.id!==id);return}
@@ -1715,26 +1716,28 @@ function homeExtras(){
    device polls, applies them, and publishes a small snapshot back)
    ===================================================================== */
 const WORKER="https://mickyhq-test.mulaudzimikael73.workers.dev/";
-const hqPost=async body=>{const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({type:body.action,...body})});const d=await r.json();if(!r.ok||d.success===false)throw new Error(d.error||"HQ sync failed");return d};
+const hqPost=async body=>{const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({type:body.action,...body,deviceToken:localStorage.getItem("lizzy_ge_device_r3")||""})});const d=await r.json();if(!r.ok||d.success===false)throw new Error(d.error||"HQ sync failed");return d};
 async function applyCommand(c){
   const p=c.postId?(c.postId==="latest"?state.posts.find(x=>x.userId==="lizzy"):state.posts.find(x=>x.id===c.postId)):null,save=()=>Store.savePost(p);
   if(["like","react","comment","reply","pin"].includes(c.kind)&&!p)return false;
   if(p){p.reactions=p.reactions||{};p.comments=p.comments||[];}
   switch(c.kind){
     case"post":{
-      const u=CONFIG.users[c.account];if(!u)return;
+      const u=CONFIG.users[c.account];if(!u)return false;
+      if(state.posts.some(p=>p.id===c.id))return true;
+      if(c.hasMedia){const m=(await hqPost({action:"mg_media_get",postId:c.id})).media;if(!m)return false;c={...c,image:m.preview,video:m.video,videoType:m.videoType};}
       const tags=String(c.tags||"").split(/[\s,]+/).filter(Boolean).map(t=>"#"+t.replace(/^#+/,"")).join(" ");
       const caption=[String(c.caption||"").slice(0,CONFIG.maxCaption),tags].filter(Boolean).join(" ").trim(),t=u.tile||["💭","#ff8fce","#7a35dc"];
       const isVideo=c.mediaType==="video";
       let post;
       if(isVideo){
         const duration=Number(c.duration||0),blob=dataUrlToBlob(c.video);
-        if(c.videoMissing||!blob||!/^video\//.test(blob.type)||!Number.isFinite(duration)||duration<=0||duration>CONFIG.maxVideoSeconds+.05)return;
-        post={id:uid(),userId:u.id,mediaType:"video",video:blob,videoType:c.videoType||blob.type||"video/mp4",duration,caption,mood:c.mood||"",audience:c.audience==="lizzy"?"lizzy":"everyone",createdAt:Date.now(),reactions:{},comments:[],communityScheduled:c.audience==="lizzy"};
+        if(c.videoMissing||!blob||!/^video\//.test(blob.type)||!Number.isFinite(duration)||duration<=0||duration>CONFIG.maxVideoSeconds+.05)return false;
+        post={id:c.id||uid(),userId:u.id,mediaType:"video",video:blob,videoType:c.videoType||blob.type||"video/mp4",duration,caption,mood:c.mood||"",audience:c.audience==="lizzy"?"lizzy":"everyone",createdAt:Date.parse(c.createdAt)||Date.now(),reactions:{},comments:[],communityScheduled:c.audience==="lizzy"};
       }else{
-        post={id:uid(),userId:u.id,mediaType:"photo",image:c.image||cardImage(caption||"…",t[0],t[1],t[2]),caption,mood:c.mood||"",audience:c.audience==="lizzy"?"lizzy":"everyone",createdAt:Date.now(),reactions:{},comments:[],communityScheduled:c.audience==="lizzy"};
+        post={id:c.id||uid(),userId:u.id,mediaType:"photo",image:c.image||cardImage(caption||"…",t[0],t[1],t[2]),caption,mood:c.mood||"",audience:c.audience==="lizzy"?"lizzy":"everyone",createdAt:Date.parse(c.createdAt)||Date.now(),reactions:{},comments:[],communityScheduled:c.audience==="lizzy"};
       }
-      state.posts.push(post);newestFirst();try{await Store.savePost(post)}catch{}
+      await Store.savePost(post);state.posts.push(post);newestFirst();
       notify({to:"lizzy",from:u.id,kind:"newpost",postId:post.id,text:post.audience==="lizzy"?"Just for you 💗":""});
       if(u.bot)pushNews(isVideo?"🎬":"📰","@"+u.username.toUpperCase(),caption.slice(0,90),post.id);
       if(post.audience!=="lizzy")scheduleCommunityReactions(post);
@@ -1757,7 +1760,7 @@ async function applyCommand(c){
   return true;
 }
 let hqBusy=false,snapSig="";
-const HQ_MEDIA_SYNC_VERSION="v3-media-1";
+const HQ_MEDIA_SYNC_VERSION="r4-media-1";
 const HQ_MEDIA_MAX_VIDEO_BYTES=16*1024*1024;
 function blobDataURL(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||""));r.onerror=()=>rej(r.error||new Error("read failed"));r.readAsDataURL(blob)})}
 function imagePreviewDataURL(src,maxSide=640,quality=.72){return new Promise((res,rej)=>{
@@ -1798,31 +1801,36 @@ async function pushSnapshot(){
   const mediaPosts=chosen.filter(p=>CONFIG.humans.includes(p.userId)&&(p.mediaType==="video"||p.image)).slice(0,12);
   for(const p of mediaPosts)await syncPostMediaToHQ(p);
   const posts=chosen.map(p=>({
-    id:p.id,userId:p.userId,caption:(p.caption||"").slice(0,180),mood:p.mood||"",audience:p.audience||"everyone",mediaType:p.mediaType||"photo",duration:Number(p.duration||0)||0,
+    id:p.id,userId:p.userId,modifiedAt:p.r4ModifiedAt||p.createdAt,deletedComments:p.r4DeletedComments||[],caption:(p.caption||"").slice(0,180),mood:p.mood||"",audience:p.audience||"everyone",mediaType:p.mediaType||"photo",duration:Number(p.duration||0)||0,
     mediaAvailable:CONFIG.humans.includes(p.userId)&&!!(p.mediaType==="video"||p.image),
     thumb:(p.mediaType!=="video"&&typeof p.image==="string"&&p.image.length<1800)?p.image:null,
     hqReactionVersion:p.hqReactionVersion||null,mine:p.reactions.mikael||null,rx:Object.values(p.reactions||{}).reduce((a,r)=>(a[r]=(a[r]||0)+1,a),{}),createdAt:p.createdAt,
     comments:(p.comments||[]).slice(-8).map(c=>({id:c.id,userId:c.userId,text:String(c.text||"").slice(0,100),parentId:c.parentId||null,pinned:!!c.pinned}))
   }));
   const sig=JSON.stringify(posts);if(sig===snapSig)return;
-  await hqPost({action:"mg_snapshot_put",snapshot:{at:Date.now(),posts}});snapSig=sig;
+  const prior=await Store.getMeta("mg-r4-versions",{}),changed=posts.filter(p=>prior[p.id]!==JSON.stringify(p));
+  if(changed.length){await hqPost({action:"mg_snapshot_put",snapshot:{at:Date.now(),posts:changed}});for(const p of changed)prior[p.id]=JSON.stringify(p);await Store.setMeta("mg-r4-versions",prior)}
+  snapSig=sig;
 }
 async function pollHQ(){
   if(hqBusy)return;
   hqBusy=true;
   try{
-    const d=await (await fetch(WORKER+"?action=mg_queue",{cache:"no-store"})).json();
+    const d=await hqPost({action:"mg_queue"});
     const done=new Set(await Store.getMeta("mg-handled",[])),ids=[];
     for(const c of d.commands||[]){
       if(done.has(c.id)){ids.push(c.id);continue}
       try{if(await applyCommand(c)===false)continue;done.add(c.id);ids.push(c.id)}catch{/* Keep failed commands queued for retry. */}
     }
-    if(ids.length){await Store.setMeta("mg-handled",[...done].slice(-200));{const legacyIds=ids.filter(id=>!id.startsWith("hq_"));if(legacyIds.length)hqPost({action:"mg_ack",ids:legacyIds}).catch(()=>{})}}
-    await pushSnapshot();
-  }catch{}finally{hqBusy=false}
+    if(ids.length&&Store.persistent){await Store.setMeta("mg-handled",[...done].slice(-200));await hqPost({action:"mg_ack",ids})}
+    await pushSnapshot();const el=document.getElementById("mg-r4-sync");if(el)el.hidden=true;
+  }catch(e){console.warn("MizzyGram sync will retry:",e.message);const el=document.getElementById("mg-r4-sync");if(el){el.hidden=false;el.textContent=e.message.includes("private LizzyOS link")?"Connect using your private LizzyOS link to share posts.":"Local feed · sync will retry."}}finally{hqBusy=false}
 }
+let r4SyncTimer;
+function queueR4Sync(){clearTimeout(r4SyncTimer);r4SyncTimer=setTimeout(()=>pollHQ(),800)}
 function startHQ(){
-  setInterval(pollHQ,10000);pollHQ();
+  setInterval(()=>{if(!document.hidden)pollHQ()},15000);pollHQ();
+  window.addEventListener("online",pollHQ);
   window.addEventListener("focus",()=>pollHQ());
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollHQ()});
 }
@@ -2624,6 +2632,7 @@ async function deleteComment(postId,commentId){
   const c=p.comments.find(x=>x.id===commentId);
   if(!c||c.userId!==state.activeUser)return;
   if(!confirm("Delete this comment?"))return;
+  p.r4DeletedComments=[...new Set([...(p.r4DeletedComments||[]),...p.comments.filter(x=>x.id===commentId||x.parentId===commentId).map(x=>x.id)])];
   p.comments=p.comments.filter(x=>x.id!==commentId&&x.parentId!==commentId);
   if(state.replyTo&&state.replyTo.id===commentId)state.replyTo=null;
   try{await Store.savePost(p)}catch{toast("Couldn't delete that comment")}

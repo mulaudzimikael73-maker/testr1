@@ -747,6 +747,7 @@ async function showVaultResult(prize,source,acceptedBid=0){
  h.classList.remove("vaultRevealActive");h.classList.add("vaultOpeningActive");
  await new Promise(r=>setTimeout(r,2200));
  const detail=vaultPrizeGrant(prize,source);
+ if(acceptedBid>0)window.LizzyR4Receipts?.record({title:"The Vault — "+prize.name,price:acceptedBid,balance:wallet(),kind:"vault",status:"delivered"});
  h.classList.remove("vaultOpeningActive");h.classList.add("vaultRevealActive");
  h.innerHTML=`<div class="vaultResultGlow vaultPrizeReveal"><div class="vaultBurst">✦</div><div class="vaultPrizeIcon">${prize.icon}</div><small>${prize.r.toUpperCase()} VAULT REWARD</small><h3>${esc(prize.name)}</h3><p>${esc(detail)}</p>${acceptedBid>0?`<p class="vaultBidCharged">💸 ${acceptedBid} MB bid charged</p>`:""}<p>🎉 The Vault has released your reward.</p></div>`;
  renderShelf()
@@ -796,6 +797,7 @@ function claimFreeVaultItem(id){
 }
 
 function shelfNotifyPurchase(i,paid,balanceAfter){
+ if(window.LizzyR4Receipts?.record({title:i.kind==="letter"?titleForLetter(i):i.title||i.publicName,price:paid,balance:balanceAfter,kind:i.kind||"shelf",status:"recorded",id:"shelf_"+i.id}))return;
  try{fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"secret_shelf_purchase",item:i.publicName,actualTitle:(i.title||i.publicName),itemId:i.id,kind:i.kind||"item",paid,price:paid,cost:paid,balance:balanceAfter,details:`Paid: ${paid} MB\nRemaining balance: ${balanceAfter} MB`})}).catch(()=>{})}catch(e){}
 }
 function buyShelfItem(id){
@@ -816,7 +818,7 @@ function buyVaultOpen(){
  const before=wallet();
  if(before<VAULT_PRICE)return alert(`Opening the Vault costs ${VAULT_PRICE} MB.\n\nYour balance: ${before} MB.`);
  if(!confirm(`Open the Vault for ${VAULT_PRICE} MB?\n\nBalance after: ${before-VAULT_PRICE} MB`))return;
- try{fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"secret_shelf_purchase",item:"The Vault — one opening",itemId:"vault",kind:"vault",paid:VAULT_PRICE,price:VAULT_PRICE,cost:VAULT_PRICE,balance:before-VAULT_PRICE,details:`Paid: ${VAULT_PRICE} MB\nRemaining balance: ${before-VAULT_PRICE} MB`})}).catch(()=>{})}catch(e){}
+ if(!window.LizzyR4Receipts)try{fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"secret_shelf_purchase",item:"The Vault — one opening",itemId:"vault",kind:"vault",paid:VAULT_PRICE,price:VAULT_PRICE,cost:VAULT_PRICE,balance:before-VAULT_PRICE,details:`Paid: ${VAULT_PRICE} MB\nRemaining balance: ${before-VAULT_PRICE} MB`})}).catch(()=>{})}catch(e){}
  showVaultResult(vaultPick(),"purchase",VAULT_PRICE);
 }
 function grant(i,price,serverAccepted=false){const s=shelf();if(s.owned[i.id])return true;price=Math.max(0,Math.floor(Number(price)||0));const vd=Number(localStorage.getItem("lizzyVipShelfDiscount")||0),rp=rewardPerks(),rd=Number((rp.vaultDiscountQueue&&rp.vaultDiscountQueue[0])||localStorage.getItem("lizzyRareShelfDiscount")||0),discount=Math.max(vd,rd),originalPrice=price;if(discount>0&&price>0){price=Math.max(1,Math.ceil(price*(100-discount)/100));const useReward=rd>=vd&&rd>0;if(useReward){const p=rewardPerks();if(p.vaultDiscountQueue.length)p.vaultDiscountQueue.shift();else p.vaultDiscountUses=Math.max(0,Number(p.vaultDiscountUses||0)-1);p.vaultDiscountUses=p.vaultDiscountQueue.length||p.vaultDiscountUses;p.vaultDiscount=Number(p.vaultDiscountQueue[0]||0);if(p.vaultDiscountUses>0&&p.vaultDiscount>0)localStorage.setItem("lizzyRareShelfDiscount",String(p.vaultDiscount));else localStorage.removeItem("lizzyRareShelfDiscount");saveRewardPerks(p)}else if(vd>0){localStorage.removeItem("lizzyVipShelfDiscount")}window.dispatchEvent(new Event("lizzyRewardPerksUpdated"))}if(!serverAccepted&&(price<1||wallet()<price))return false;if(price>0)setWallet(Math.max(0,wallet()-price));s.owned[i.id]={at:new Date().toISOString(),price,originalPrice,discount};saveShelf(s);if(i.kind==="letter"){let l=read(LETTERS,[]);if(!Array.isArray(l))l=[];const entry={id:i.id,title:titleForLetter(i),content:i.content,folder:"open_when_purchased",purchasedAt:new Date().toISOString()};const at=l.findIndex(x=>x.id===i.id);if(at>=0)l[at]={...l[at],...entry};else l.push(entry);write(LETTERS,l);renderLetters();window.dispatchEvent(new Event("lizzyPurchasedLettersUpdated"))}if(i.kind==="dossier")addDossier(i,price);if(i.kind==="document"&&i.id==="archive_x17"){addDossier({id:"archive_x17",title:"Cody Legal Documents",content:i.content},price)}if(i.kind==="mikael_token"){const t=read(MTOKENS,{inventory:{},history:[]});t.inventory=t.inventory||{};t.history=t.history||[];t.inventory["UNO Reverse"]=Number(t.inventory["UNO Reverse"]||0)+1;t.history.push({type:"earned",token:"UNO Reverse",source:"Mystery Reward",at:new Date().toISOString()});write(MTOKENS,t);renderMikaelTokens()}window.dispatchEvent(new Event("lizzyStoreRefresh"));return true}
