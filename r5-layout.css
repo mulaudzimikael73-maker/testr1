@@ -62,3 +62,39 @@
 
 .ge-page{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0}.r5-sync-status{font-size:.76rem;margin:3px 0 8px;color:inherit}
 .r5-mission-section{margin:9px 0;border:1px solid rgba(130,83,111,.3);border-radius:10px;padding:10px}.r5-mission-section>summary{cursor:pointer;font-weight:650}.r5-mission-section .missionSection{margin:9px 0 0;padding:5px;box-shadow:none}
+
+/* R5.1 — Seed Store viewport correction: more usable content height, no behaviour change. */
+#seedStoreWindow:not(.hidden){
+ position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:min(1280px,96vw)!important;max-width:1280px!important;
+ height:94vh;height:min(94dvh,940px);max-height:94vh;max-height:94dvh;
+ padding:0 0 8px;border-radius:22px;
+}
+#seedStoreWindow>.windowTop{flex:0 0 auto;padding:10px 16px;gap:12px}
+#seedStoreWindow .r5-store{padding:0 12px;min-height:0;flex:1 1 0}
+#seedStoreWindow .r5-wallet .mickyWalletCard{padding:8px 12px;margin:6px 0;gap:8px;align-items:center;flex-direction:row;border-radius:11px}
+#seedStoreWindow .mickyWalletCard h2{font-size:clamp(1.05rem,2.3vw,1.45rem);line-height:1.15;margin:2px 0 0}
+#seedStoreWindow .mickyWalletCard small{font-size:.72rem}
+#seedStoreWindow .r5-tabs{margin:0 0 5px;padding:4px;gap:5px}
+#seedStoreWindow .r5-tabs button{margin:0;min-height:40px;line-height:1.15}
+#seedStoreWindow .r5-store-scroll{flex:1 1 0;min-height:0;padding:0 3px 8px}
+#seedStoreWindow .storeExpansionPanel{margin:5px 0 10px;padding:10px}
+#seedStoreWindow #claimMickyAllowance{margin:0 0 6px;padding:10px 16px;min-height:42px}
+#seedStoreWindow .r5-pager button,#seedStoreWindow .r5-links button,#seedStoreWindow .seedShopCard button{margin-top:0}
+#seedStoreWindow #closeSeedStore{flex:0 0 auto;align-self:center;margin:5px 0 0;padding:8px 22px;min-height:40px;font-size:.85rem;line-height:1.2}
+@media(max-width:600px){
+ #seedStoreWindow:not(.hidden){width:96vw!important;height:94vh;height:94dvh;border-radius:16px}
+ #seedStoreWindow>.windowTop{padding:8px 12px}
+ #seedStoreWindow .r5-store{padding:0 8px}
+ #seedStoreWindow .r5-tabs button{flex:1 1 29%;min-width:0;min-height:38px;font-size:.76rem;padding:6px}
+ #seedStoreWindow .mickyWalletCard{justify-content:space-between}
+ #seedStoreWindow .mickyWalletCard small{font-size:.67rem}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #seedStoreWindow:not(.hidden){height:97vh;height:97dvh;max-height:97vh;max-height:97dvh;border-radius:12px;padding-bottom:4px}
+ #seedStoreWindow>.windowTop{padding:6px 12px}
+ #seedStoreWindow .r5-wallet .mickyWalletCard{padding:5px 10px;margin:3px 0}
+ #seedStoreWindow .r5-tabs{padding:3px;margin-bottom:3px}
+ #seedStoreWindow .r5-tabs button{min-height:34px;padding:5px 8px}
+ #seedStoreWindow #closeSeedStore{min-height:32px;padding:5px 14px;margin-top:3px}
+}
